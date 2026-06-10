@@ -1,0 +1,210 @@
+// Configurações do parser
+options {
+    STATIC = false;
+}
+
+PARSER_BEGIN(LinguagemParser)
+
+package org.example;
+
+// Classe principal do parser gerada pelo JavaCC
+public class LinguagemParser {
+}
+
+PARSER_END(LinguagemParser)
+
+// CARACTERES IGNORADOS
+// O analisador léxico ignora espaços, tabulações e quebras de linha.
+SKIP :
+{
+      " "
+    | "\t"
+    | "\n"
+    | "\r"
+}
+
+// TOKENS DA LINGUAGEM
+// Tokens são as unidades léxicas reconhecidas pelo analisador.
+
+TOKEN :
+{
+      // Palavra-chave para declaração de classe
+      < CLASS : "class" >
+
+    // Palavra-chave para declaração de método sem retorno
+    | < VOID : "void" >
+
+    // Estruturas de controle
+    | < IF : "if" >
+    | < WHILE : "while" >
+
+    // Tipos primitivos suportados
+    | < INT : "int" >
+    | < BOOLEAN : "boolean" >
+
+    // Valores booleanos
+    | < TRUE : "true" >
+    | < FALSE : "false" >
+
+    // Operadores de incremento e decremento
+    | < INCREMENTO : "++" >
+    | < DECREMENTO : "--" >
+
+    // Operadores de comparação
+    | < IGUAL_IGUAL : "==" >
+    | < DIFERENTE : "!=" >
+    | < MENOR_IGUAL : "<=" >
+    | < MAIOR_IGUAL : ">=" >
+    | < MENOR : "<" >
+    | < MAIOR : ">" >
+
+    // Operador de atribuição
+    | < ATRIB : "=" >
+
+    // Números inteiros
+    | < NUMERO : (["0"-"9"])+ >
+
+    // Identificadores:
+    | < ID :
+        (["a"-"z","A"-"Z"])
+        (["a"-"z","A"-"Z","0"-"9","_"])*
+      >
+}
+
+// REGRA INICIAL DA GRAMÁTICA
+// Todo programa deve começar por uma classe
+SimpleNode Programa() :
+{}
+{
+    Classe() <EOF>
+    {
+        // Retorna a raiz da árvore sintática
+        return jjtThis;
+    }
+}
+
+// DECLARAÇÃO DE CLASSE
+void Classe() :
+{}
+{
+    <CLASS> <ID>
+    "{"
+        (
+            Variavel()
+          | Metodo()
+        )*
+    "}"
+}
+
+// DECLARAÇÃO DE VARIÁVEL
+void Variavel() :
+{}
+{
+    Tipo() <ID>
+    (
+        <ATRIB> Valor()
+    )?
+    ";"
+}
+
+// TIPOS SUPORTADOS
+void Tipo() :
+{}
+{
+      <INT>
+    | <BOOLEAN>
+}
+
+// VALORES ACEITOS
+void Valor() :
+{}
+{
+      <NUMERO>
+    | <TRUE>
+    | <FALSE>
+}
+
+// DECLARAÇÃO DE MÉTODO
+void Metodo() :
+{}
+{
+    <VOID> <ID> "(" ")" Bloco()
+}
+
+// BLOCO DE COMANDOS
+void Bloco() :
+{}
+{
+    "{"
+        (Comando())*
+    "}"
+}
+
+// COMANDOS SUPORTADOS
+void Comando() :
+{}
+{
+      WhileStmt()
+    | IfStmt()
+    | Incremento()
+}
+
+// ESTRUTURA WHILE
+void WhileStmt() :
+{}
+{
+    <WHILE>
+    "("
+        Condicao()
+    ")"
+    Bloco()
+}
+
+// ESTRUTURA IF
+void IfStmt() :
+{}
+{
+    <IF>
+    "("
+        Condicao()
+    ")"
+    Bloco()
+}
+
+// CONDIÇÕES LÓGICAS
+void Condicao() :
+{}
+{
+    <ID>
+    OperadorComparacao()
+    (
+        <ID>
+      | <NUMERO>
+      | <TRUE>
+      | <FALSE>
+    )
+}
+
+// OPERADORES DE COMPARAÇÃO
+void OperadorComparacao() :
+{}
+{
+      <IGUAL_IGUAL>
+    | <DIFERENTE>
+    | <MENOR>
+    | <MAIOR>
+    | <MENOR_IGUAL>
+    | <MAIOR_IGUAL>
+}
+
+// INCREMENTO E DECREMENTO
+void Incremento() :
+{}
+{
+    <ID>
+    (
+        <INCREMENTO>
+      | <DECREMENTO>
+    )
+    ";"
+}
